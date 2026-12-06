@@ -6,7 +6,8 @@
  * режим дня, документы, FAQ, новости и фотогалерея. Редактируйте смело.
  *
  * Новости, фотографии и документы ниже — примеры-заглушки: замените их
- * реальными (файлы кладите в public/docs и public/gallery).
+ * реальными (документы кладите в public/docs, фото и видео галереи — в
+ * Supabase Storage, см. MEDIA_URL ниже).
  */
 
 /**
@@ -380,9 +381,9 @@ export interface GalleryItem {
   title: string;
   category: string;
   emoji: string;
-  /** Фото или обложка видео в public/gallery. Нет src — показывается иллюстрация */
+  /** Фото или обложка видео в хранилище (MEDIA_URL). Нет src — показывается иллюстрация */
   src?: string;
-  /** Видео в public/gallery (mp4) */
+  /** Видео в хранилище (mp4) */
   video?: string;
   /** Ссылка на пост в Instagram */
   instagram?: string;
@@ -392,29 +393,22 @@ export interface GalleryItem {
 
 export const galleryCategories = ['Все', 'Ясельная группа', 'Праздники', 'Музыка', 'Занятия', 'Объявления'];
 
-// Посты из Instagram @aldamiram. Новые: положите jpg (и mp4) в public/gallery
+// Медиа галереи лежат в Supabase Storage (публичный бакет site-media),
+// а не в репозитории. Не публикуйте фото и видео, где видны лица детей.
+// Новые: загрузите jpg (и mp4) в site-media/aldamiram/gallery
 // и добавьте запись наверх списка.
+const MEDIA_URL = 'https://htlyzgjzjiigxuhpnvqw.supabase.co/storage/v1/object/public/site-media/aldamiram/gallery';
+
 const ig = (code: string, item: Omit<GalleryItem, 'id' | 'src' | 'video' | 'instagram'>, hasVideo = true): GalleryItem => ({
   id: code,
-  src: `/gallery/${code}.jpg`,
-  video: hasVideo ? `/gallery/${code}.mp4` : undefined,
+  src: `${MEDIA_URL}/${code}.jpg`,
+  video: hasVideo ? `${MEDIA_URL}/${code}.mp4` : undefined,
   instagram: `https://www.instagram.com/${hasVideo ? 'reel' : 'p'}/${code}/`,
   ...item,
 });
 
 export const gallery: GalleryItem[] = [
-  ig('DdtBQ7PO_5b', { title: 'Там, где малыши растут с улыбкой', category: 'Ясельная группа', emoji: '🌿', date: '2026-09-25', tall: true }),
   ig('Ddq0FqtOt3k', { title: 'Открыт набор в детский сад!', category: 'Объявления', emoji: '🌈', date: '2026-09-24' }, false),
-  ig('DdqqQfyOZRq', { title: 'Время улыбок и первых открытий', category: 'Ясельная группа', emoji: '🤍', date: '2026-09-24', tall: true }, false),
-  ig('DdmIIBgO6AY', { title: 'Маленькие улыбки — большие моменты', category: 'Ясельная группа', emoji: '🧸', date: '2026-09-22', tall: true }),
-  ig('DdlTQjeuL3V', { title: 'Каждый день — маленькие открытия', category: 'Ясельная группа', emoji: '🌸', date: '2026-09-22', tall: true }),
-  ig('Ddjo6zruhYT', { title: 'Хлопаем в ритм и чувствуем музыку', category: 'Музыка', emoji: '🎶', date: '2026-09-21', tall: true }),
-  ig('DdimAxBuWRc', { title: 'Счастливые моменты нашего дня', category: 'Ясельная группа', emoji: '🥰', date: '2026-09-21', tall: true }),
-  ig('DdhPG-kOKKi', { title: 'Праздник, который дарит море улыбок', category: 'Праздники', emoji: '🎈', date: '2026-09-20', tall: true }, false),
-  ig('DdbWNA0OlfP', { title: 'День рождения в детском саду', category: 'Праздники', emoji: '🎂', date: '2026-09-18', tall: true }),
-  ig('Ddaf_9BCF7b', { title: 'Любовь и забота каждый день', category: 'Ясельная группа', emoji: '💗', date: '2026-09-17', tall: true }),
-  ig('DdYhnTZO-qZ', { title: 'Улыбки, игры и новые открытия', category: 'Занятия', emoji: '🌈', date: '2026-09-17', tall: true }),
-  ig('DdYhJ3qu1TN', { title: 'Маленькие шаги — большие достижения', category: 'Занятия', emoji: '💛', date: '2026-09-17', tall: true }),
 ];
 
 export const marqueeWords = ['играем', 'учимся', 'дружим', 'растём', 'мечтаем', 'творим', 'смеёмся', 'открываем'];
